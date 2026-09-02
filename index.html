@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Powerful SEO Meta Tags (No Scripts Here) -->
+    <title>PlyxoShare - Fast, Secure, P2P File Transfer</title>
+    <meta name="description" content="Send files directly between Android, iOS, Windows, Mac, and Linux. No size limits, no server storage, end-to-end encrypted, and completely free.">
+    <meta name="keywords" content="P2P file transfer, WebRTC share, send large files, ToffeeShare alternative, free file sharing, PlyxoShare, secure transfer, Sandeep Biswal G">
+    <meta name="author" content="Sandeep Biswal G">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#4f46e5">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://imsbg.github.io/PlyxoShare/">
+    <meta property="og:title" content="PlyxoShare - Secure P2P File Transfer">
+    <meta property="og:description" content="Send files directly between devices securely. No servers, no limits, 100% free.">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://imsbg.github.io/PlyxoShare/">
+    <meta property="twitter:title" content="PlyxoShare - Secure P2P File Transfer">
+    <meta property="twitter:description" content="Send files directly between devices securely. No servers, no limits, 100% free.">
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://imsbg.github.io/PlyxoShare/">
+
+    <!-- Google Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-color: #f4f7fb;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --surface: #ffffff;
+            --surface-hover: #f9fafb;
+            --border: #e5e7eb;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-light: #e0e7ff;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --blob-1: rgba(79, 70, 229, 0.15);
+            --blob-2: rgba(16, 185, 129, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f1117;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --surface: #1a1d27;
+            --surface-hover: #232736;
+            --border: #2d3142;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-light: rgba(99, 102, 241, 0.15);
+            --danger: #f87171;
+            --success: #34d399;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 25px 30px -5px rgba(0, 0, 0, 0.4);
+            --blob-1: rgba(99, 102, 241, 0.08);
+            --blob-2: rgba(52, 211, 153, 0.08);
+        }
+
+        /* Global Font & Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Google Sans', sans-serif !important;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden; /* Handled by scroll container */
+        }
+
+        /* Magnetic Scroll Container */
+        .snap-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        .snap-section {
+            min-height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 80px 5% 40px;
+        }
+
+        /* Animated Blobs */
+        .blob {
+            position: fixed; filter: blur(90px); z-index: -1; border-radius: 50%;
+            animation: float 12s infinite ease-in-out alternate; pointer-events: none;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: var(--blob-1); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: var(--blob-2); animation-delay: -6s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 60px) scale(1.1); } }
+
+        /* Fixed Header */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; z-index: 50;
+            background: transparent;
+            backdrop-filter: blur(10px);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.5rem; color: var(--text-main); text-decoration: none; }
+        .brand svg { width: 32px; height: 32px; color: var(--accent); }
+        .controls { display: flex; gap: 12px; }
+        .icon-btn {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+            width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: var(--shadow-sm);
+        }
+        .icon-btn:hover { background: var(--surface-hover); transform: translateY(-2px); }
+        .icon-btn svg { width: 20px; height: 20px; }
+
+        /* SECTION 1: MAIN APP */
+        .app-grid {
+            flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+            max-width: 1200px; margin: 0 auto; align-items: center; w-full;
+        }
+        
+        .hero-section { display: flex; flex-direction: column; gap: 20px; }
+        h1 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.1; font-weight: 700; }
+        h1 span { color: var(--accent); }
+        .hero-p { font-size: 1.1rem; color: var(--text-muted); line-height: 1.6; max-width: 90%; }
+
+        .os-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+        .os-badge {
+            display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 100px;
+            background: var(--surface); border: 1px solid var(--border); font-weight: 500; font-size: 0.9rem;
+        }
+        .os-badge svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .app-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+            padding: 32px; box-shadow: var(--shadow-lg); width: 100%; max-width: 500px; margin: 0 auto;
+        }
+        
+        .toggle-container { display: flex; background: var(--bg-color); border-radius: 16px; padding: 6px; margin-bottom: 24px; border: 1px solid var(--border); }
+        .toggle-btn { flex: 1; padding: 12px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 1rem; border-radius: 12px; cursor: pointer; }
+        .toggle-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
+
+        .dropzone { border: 2px dashed var(--border); border-radius: 20px; padding: 50px 20px; text-align: center; cursor: pointer; background: var(--surface-hover); }
+        .dropzone:hover { border-color: var(--accent); background: var(--accent-light); }
+        .dropzone svg { width: 48px; height: 48px; color: var(--accent); margin-bottom: 16px; }
+        
+        .hidden { display: none !important; }
+
+        /* Share UI */
+        .share-info { text-align: center; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .code-display { font-size: 2.5rem; font-weight: 700; letter-spacing: 0.2em; color: var(--accent); background: var(--accent-light); padding: 16px; border-radius: 16px; margin: 12px 0; border: 1px dashed var(--accent); }
+        
+        .copy-link-row { display: flex; gap: 8px; margin-bottom: 16px; }
+        .copy-link-row input { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-color); color: var(--text-main); font-size: 0.9rem; outline: none; }
+        .copy-link-row button { padding: 0 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .copy-link-row button:hover { background: var(--accent-hover); }
+
+        .social-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+        .social-btn { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: transform 0.2s; }
+        .social-btn:hover { transform: scale(1.1); }
+        .social-btn svg { width: 22px; height: 22px; fill: currentColor; }
+        .btn-wa { background: #25D366; } .btn-tg { background: #0088cc; } .btn-fb { background: #1877F2; } .btn-ig { background: #E1306C; }
+
+        #qrcode-container { background: #ffffff; padding: 12px; border-radius: 16px; display: inline-block; margin-bottom: 12px; border: 1px solid #e5e7eb; }
+
+        .recv-input { width: 100%; padding: 20px; font-size: 2rem; text-align: center; letter-spacing: 0.3em; text-transform: uppercase; border: 2px solid var(--border); border-radius: 16px; background: var(--surface-hover); color: var(--text-main); margin-bottom: 20px; outline: none; font-weight: 700;}
+        .recv-input:focus { border-color: var(--accent); }
+        .btn-primary { width: 100%; padding: 16px; background: var(--accent); color: #fff; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        /* Progress & Speed */
+        .progress-box { margin-top: 20px; text-align: left; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; }
+        .progress-bar-bg { width: 100%; height: 12px; background: var(--border); border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s ease; }
+        
+        .speed-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; padding: 12px; background: var(--accent-light); color: var(--accent); border-radius: 12px; font-weight: 700; font-size: 1.1rem; }
+        .speed-indicator svg { width: 24px; height: 24px; animation: bounce 1s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+
+        /* Scroll Hint */
+        .scroll-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; animation: bounceHint 2s infinite; opacity: 0.7; }
+        .scroll-hint svg { width: 24px; height: 24px; margin-top: 4px; }
+        @keyframes bounceHint { 0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); } 40% { transform: translateY(-10px) translateX(-50%); } 60% { transform: translateY(-5px) translateX(-50%); } }
+
+        /* SECTION 2: FEATURES */
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 50px; font-weight: 700; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; max-width: 1100px; margin: 0 auto; width: 100%; }
+        .feature-card { background: var(--surface); padding: 30px; border-radius: 20px; border: 1px solid var(--border); text-align: center; box-shadow: var(--shadow-sm); }
+        .feature-card svg { width: 48px; height: 48px; color: var(--accent); margin-bottom: 16px; }
+        .feature-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+        .feature-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        /* SECTION 3: FAQS & FOOTER */
+        .faq-container { max-width: 800px; margin: 0 auto; width: 100%; flex: 1; }
+        .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 16px; padding: 20px; }
+        .faq-item h4 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent); }
+        .faq-item p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        footer { text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: auto; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .app-grid { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .hero-p { margin: 0 auto; }
+            .os-row { justify-content: center; }
+            .snap-section { padding-top: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <header>
+        <a href="#" class="brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            PlyxoShare
+        </a>
+        <div class="controls">
+            <button class="icon-btn" onclick="toggleLanguage()" title="Switch Language">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+            </button>
+            <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+                <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="snap-container">
+        
+        <!-- SECTION 1: MAIN APP -->
+        <section class="snap-section">
+            <div class="app-grid">
+                <!-- Hero -->
+                <div class="hero-section">
+                    <h1 data-i18n="hero_title">Share files securely.<br><span>Directly P2P.</span></h1>
+                    <p class="hero-p" data-i18n="hero_sub">Plyxo Share establishes a direct, encrypted connection between devices. No size limits, no server storage, completely free.</p>
+                    
+                    <div class="os-row">
+                        <div class="os-badge">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.09997 22C7.78997 22.05 6.79997 20.68 5.95997 19.47C4.24997 17 2.93997 12.45 4.69997 9.39C5.56997 7.87 7.12997 6.91 8.81997 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/></svg>
+                            Apple
+                        </div>
+                        <div class="os-badge">
+                            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M23.35 12.653l2.496-4.323c0.044-0.074 0.070-0.164 0.070-0.26 0-0.287-0.232-0.519-0.519-0.519-0.191 0-0.358 0.103-0.448 0.257l-0.001 0.002-2.527 4.377c-1.887-0.867-4.094-1.373-6.419-1.373s-4.532 0.506-6.517 1.413l0.098-0.040-2.527-4.378c-0.091-0.156-0.259-0.26-0.45-0.26-0.287 0-0.519 0.232-0.519 0.519 0 0.096 0.026 0.185 0.071 0.262l-0.001-0.002 2.496 4.323c-4.286 2.367-7.236 6.697-7.643 11.744l-0.003 0.052h29.991c-0.41-5.099-3.36-9.429-7.57-11.758l-0.076-0.038zM9.098 20.176c-0 0-0 0-0 0-0.69 0-1.249-0.559-1.249-1.249s0.559-1.249 1.249-1.249c0.69 0 1.249 0.559 1.249 1.249v0c-0.001 0.689-0.559 1.248-1.249 1.249h-0zM22.902 20.176c-0 0-0 0-0 0-0.69 0-1.249-0.559-1.249-1.249s0.559-1.249 1.249-1.249c0.69 0 1.249 0.559 1.249 1.249v0c-0.001 0.689-0.559 1.248-1.249 1.249h-0z"/></svg>
+                            Android
+                        </div>
+                        <div class="os-badge">
+                            <svg viewBox="0 0 1920 1920" xmlns="http://www.w3.org/2000/svg"><path d="M1863.53 1016.437c31.171 0 56.47 25.299 56.47 56.47v790.589c0 16.376-7.115 31.849-19.313 42.465-10.39 9.149-23.605 14.005-37.158 14.005-2.484 0-5.082-.113-7.567-.452l-903.53-123.331c-28.008-3.84-48.903-27.784-48.903-56.02v-667.256c0-31.171 25.3-56.47 56.471-56.47Zm-1129.412 0c31.171 0 56.47 25.299 56.47 56.47v634.504c0 16.376-7.115 31.85-19.426 42.579-10.39 9.035-23.491 13.891-37.044 13.891-2.485 0-5.196-.113-7.68-.564L48.79 1669.35C20.78 1665.51 0 1641.68 0 1613.444v-540.537c0-31.171 25.299-56.47 56.47-56.47Zm-7.726-859.855c16.151-2.372 32.415 2.597 44.725 13.327 12.424 10.73 19.426 26.315 19.426 42.579V846.99c0 31.285-25.186 56.47-56.47 56.47H56.424c-31.171 0-56.47-25.185-56.47-56.47V306.455c0-28.123 20.781-52.066 48.79-55.906ZM1855.974.474c16.15-2.033 32.414 2.71 44.724 13.44 12.198 10.73 19.313 26.203 19.313 42.466v790.588c0 31.285-25.299 56.471-56.47 56.471H960.01c-31.171 0-56.47-25.186-56.47-56.47V179.711c0-28.235 20.78-52.066 48.903-55.906Z" fill-rule="evenodd"/></svg>
+                            Windows
+                        </div>
+                        <div class="os-badge">
+                            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M14.923 8.080c-0.025 0.072-0.141 0.061-0.207 0.082-0.059 0.031-0.107 0.085-0.175 0.085-0.062 0-0.162-0.025-0.17-0.085-0.012-0.082 0.11-0.166 0.187-0.166 0.050-0.024 0.108-0.037 0.169-0.037 0.056 0 0.109 0.011 0.157 0.032l-0.003-0.001c0.022 0.009 0.038 0.030 0.038 0.055 0 0.003-0 0.005-0.001 0.008l0-0v0.025h0.004zM15.611 8.080v-0.027c-0.008-0.025 0.016-0.052 0.036-0.062 0.046-0.020 0.1-0.032 0.157-0.032 0.061 0 0.119 0.014 0.17 0.038l-0.002-0.001c0.079 0 0.2 0.084 0.187 0.169-0.007 0.061-0.106 0.082-0.169 0.082-0.069 0-0.115-0.054-0.176-0.085-0.065-0.023-0.182-0.010-0.204-0.081zM16.963 10.058c-0.532 0.337-1.161 0.574-1.835 0.666l-0.024 0.003c-0.606-0.035-1.157-0.248-1.607-0.588l0.007 0.005c-0.192-0.167-0.35-0.335-0.466-0.419-0.205-0.167-0.18-0.416-0.092-0.416 0.136 0.020 0.161 0.167 0.249 0.25 0.12 0.082 0.269 0.25 0.45 0.416 0.397 0.328 0.899 0.541 1.45 0.583l0.009 0.001c0.654-0.057 1.249-0.267 1.763-0.592l-0.016 0.010c0.244-0.169 0.556-0.417 0.81-0.584 0.195-0.17 0.186-0.334 0.349-0.334 0.16 0.020 0.043 0.167-0.184 0.415-0.246 0.188-0.527 0.381-0.818 0.56l-0.044 0.025zM8.017 21.397h0.012c0.069 0 0.137 0.007 0.203 0.019l-0.007-0.001c0.544 0.14 0.992 0.478 1.273 0.931l0.005 0.009 1.137 2.079 0.004 0.004c0.457 0.773 0.948 1.442 1.497 2.059l-0.011-0.013c0.49 0.52 0.82 1.196 0.909 1.946l0.002 0.016v0.008c-0.012 0.817-0.613 1.491-1.396 1.616l-0.009 0.001c-0.2 0.031-0.432 0.048-0.667 0.048-0.857 0-1.659-0.233-2.347-0.64l0.021 0.012c-1.053-0.441-2.275-0.714-3.555-0.752l-0.015-0c-0.372-0.025-0.696-0.215-0.901-0.496l-0.002-0.003c-0.054-0.174-0.085-0.374-0.085-0.582 0-0.35 0.088-0.679 0.244-0.966l-0.005 0.011v-0.005l0.003-0.004c0.041-0.188 0.065-0.405 0.065-0.627 0-0.274-0.036-0.539-0.104-0.791l0.005 0.021c-0.041-0.15-0.065-0.323-0.065-0.502 0-0.242 0.043-0.473 0.123-0.687l-0.004 0.014c0.2-0.417 0.495-0.5 0.862-0.666 0.438-0.133 0.819-0.334 1.151-0.593l-0.008 0.006h0.002v-0.003c0.32-0.335 0.556-0.751 0.835-1.047 0.195-0.249 0.492-0.41 0.827-0.42l0.002-0zM21.531 21.336c-0.001 0.017-0.001 0.038-0.001 0.059 0 0.743 0.449 1.381 1.091 1.658l0.012 0.005c0.048 0.003 0.104 0.005 0.16 0.005 0.831 0 1.575-0.371 2.075-0.957l0.003-0.004 0.264-0.012c0.053-0.008 0.114-0.012 0.176-0.012 0.341 0 0.652 0.132 0.883 0.348l-0.001-0.001 0.004 0.004c0.249 0.301 0.422 0.673 0.487 1.082l0.002 0.013c0.055 0.505 0.238 0.96 0.517 1.34l-0.005-0.008c0.416 0.356 0.705 0.85 0.793 1.411l0.002 0.013 0.004-0.009v0.022l-0.004-0.015c-0.019 0.327-0.231 0.495-0.622 0.744-1.184 0.497-2.201 1.158-3.077 1.968l0.007-0.006c-0.608 0.792-1.501 1.339-2.523 1.486l-0.021 0.002c-0.074 0.010-0.16 0.016-0.247 0.016-0.768 0-1.428-0.464-1.716-1.126l-0.005-0.012-0.006-0.004c-0.093-0.286-0.146-0.615-0.146-0.956 0-0.416 0.079-0.813 0.224-1.178l-0.008 0.022c0.234-0.668 0.435-1.466 0.568-2.288l0.011-0.083c0.016-0.812 0.104-1.593 0.258-2.35l-0.014 0.083c0.085-0.518 0.381-0.954 0.794-1.225l0.007-0.004 0.056-0.027zM18.8 10.142c0.6 2.147 1.339 4.002 2.247 5.757l-0.079-0.167c0.613 1.090 1.090 2.355 1.363 3.695l0.014 0.084c0.009-0 0.020-0 0.031-0 0.217 0 0.427 0.029 0.627 0.084l-0.017-0.004c0.11-0.395 0.173-0.848 0.173-1.316 0-1.426-0.587-2.716-1.533-3.639l-0.001-0.001c-0.275-0.25-0.29-0.419-0.154-0.419 0.971 0.91 1.689 2.078 2.045 3.394l0.012 0.051c0.089 0.329 0.14 0.707 0.14 1.097 0 0.351-0.041 0.693-0.119 1.020l0.006-0.030c0.074 0.038 0.16 0.067 0.251 0.083l0.006 0.001c1.29 0.667 1.766 1.172 1.537 1.921v-0.054c-0.075-0.004-0.15 0-0.225 0h-0.020c0.189-0.584-0.227-1.031-1.331-1.53-1.143-0.5-2.057-0.42-2.212 0.581-0.011 0.049-0.019 0.106-0.022 0.165l-0 0.003c-0.073 0.030-0.16 0.058-0.25 0.078l-0.011 0.002c-0.508 0.336-0.87 0.859-0.989 1.469l-0.002 0.014c-0.148 0.695-0.241 1.5-0.256 2.323l-0 0.012v0.004c-0.091 0.637-0.23 1.207-0.418 1.753l0.020-0.066c-0.983 0.804-2.251 1.29-3.634 1.29-1.13 0-2.184-0.325-3.073-0.887l0.024 0.014c-0.146-0.253-0.313-0.472-0.503-0.667l0.001 0.001c-0.097-0.16-0.211-0.297-0.342-0.415l-0.002-0.001c0.207-0 0.407-0.031 0.596-0.088l-0.015 0.004c0.18-0.085 0.318-0.232 0.391-0.412l0.002-0.005c0.018-0.093 0.029-0.199 0.029-0.308 0-0.445-0.175-0.848-0.461-1.146l0.001 0.001c-0.619-0.761-1.359-1.395-2.196-1.88l-0.038-0.020c-0.671-0.388-1.179-0.995-1.43-1.722l-0.007-0.022c-0.093-0.318-0.147-0.684-0.147-1.062 0-0.353 0.047-0.695 0.134-1.021l-0.006 0.027c0.377-1.314 0.921-2.461 1.62-3.496l-0.028 0.043c0.134-0.081 0.046 0.169-0.51 1.217-0.474 0.713-0.757 1.59-0.757 2.533 0 0.84 0.224 1.627 0.616 2.306l-0.012-0.022c0.052-1.309 0.345-2.537 0.834-3.659l-0.025 0.065c1.055-1.902 1.854-4.111 2.275-6.452l0.020-0.131c0.060 0.045 0.271 0.169 0.361 0.252 0.272 0.166 0.475 0.416 0.737 0.581 0.267 0.26 0.633 0.42 1.035 0.42 0.021 0 0.042-0 0.063-0.001l-0.003 0c0.049 0.004 0.094 0.008 0.137 0.008 0.459-0.009 0.887-0.132 1.259-0.342l-0.013 0.007c0.362-0.167 0.65-0.417 0.925-0.5h0.006c0.535-0.145 0.983-0.454 1.3-0.869l0.004-0.006zM15.301 7.465c0.003 0 0.006-0 0.009-0 0.569 0 1.094 0.187 1.517 0.503l-0.007-0.005c0.378 0.234 0.814 0.433 1.275 0.574l0.040 0.010h0.004c0.246 0.11 0.449 0.281 0.594 0.494l0.003 0.005v-0.164c0.046 0.092 0.074 0.201 0.074 0.316 0 0.098-0.020 0.191-0.055 0.276l0.002-0.005c-0.288 0.507-0.755 0.884-1.313 1.048l-0.016 0.004v0.002c-0.335 0.169-0.626 0.416-0.968 0.581-0.35 0.21-0.771 0.334-1.222 0.334-0.015 0-0.030-0-0.045-0l0.002 0c-0.022 0.001-0.048 0.002-0.074 0.002-0.174 0-0.342-0.031-0.496-0.089l0.010 0.003c-0.159-0.087-0.29-0.169-0.417-0.257l0.014 0.010c-0.227-0.199-0.477-0.39-0.739-0.565l-0.026-0.016v-0.006h-0.006c-0.375-0.199-0.67-0.504-0.852-0.876l-0.005-0.012c-0.027-0.067-0.042-0.145-0.042-0.226 0-0.218 0.112-0.41 0.281-0.522l0.002-0.001c0.28-0.169 0.475-0.339 0.604-0.42 0.13-0.092 0.179-0.127 0.22-0.164h0.002v-0.004c0.268-0.339 0.623-0.599 1.032-0.746l0.016-0.005c0.174-0.050 0.374-0.079 0.581-0.081h0.001zM13.589 5.333h0.045c0.188 0.004 0.361 0.067 0.501 0.17l-0.002-0.002c0.179 0.159 0.325 0.352 0.425 0.57l0.004 0.011c0.113 0.245 0.183 0.53 0.191 0.83l0 0.003v0.005c0.004 0.046 0.006 0.099 0.006 0.152 0 0.063-0.003 0.126-0.009 0.188l0.001-0.008v0.1c-0.037 0.009-0.070 0.022-0.104 0.030-0.191 0.079-0.352 0.163-0.505 0.258l0.014-0.008c0.008-0.055 0.012-0.118 0.012-0.182 0-0.053-0.003-0.106-0.009-0.158l0.001 0.006v-0.019c-0.018-0.154-0.054-0.295-0.107-0.428l0.004 0.011c-0.041-0.132-0.113-0.244-0.207-0.333l-0-0c-0.055-0.050-0.128-0.081-0.209-0.081-0.007 0-0.014 0-0.021 0.001l0.001-0h-0.026c-0.103 0.011-0.189 0.075-0.232 0.163l-0.001 0.002c-0.077 0.093-0.13 0.208-0.15 0.334l-0 0.004c-0.023 0.086-0.035 0.185-0.035 0.287 0 0.044 0.002 0.088 0.007 0.131l-0-0.005v0.019c0.016 0.154 0.052 0.296 0.104 0.428l-0.004-0.011c0.042 0.132 0.113 0.245 0.207 0.335l0 0c0.012 0.012 0.026 0.022 0.042 0.030l0.001 0c-0.083 0.053-0.155 0.109-0.221 0.171l0.001-0.001c-0.045 0.040-0.1 0.070-0.161 0.084l-0.003 0.001c-0.123-0.147-0.237-0.312-0.335-0.486l-0.008-0.016c-0.113-0.245-0.183-0.529-0.194-0.83l-0-0.004c-0.004-0.048-0.006-0.104-0.006-0.161 0-0.241 0.039-0.473 0.11-0.69l-0.004 0.016c0.074-0.258 0.195-0.481 0.356-0.671l-0.002 0.003c0.127-0.15 0.313-0.245 0.522-0.25h0.001zM17.291 5.259h0.016c0.001 0 0.002 0 0.004 0 0.275 0 0.527 0.093 0.729 0.249l-0.003-0.002c0.229 0.177 0.413 0.4 0.542 0.655l0.005 0.011c0.121 0.266 0.196 0.575 0.207 0.901l0 0.004c0-0.025 0.007-0.050 0.007-0.075v0.131l-0.005-0.026-0.005-0.030c-0.003 0.32-0.071 0.622-0.193 0.897l0.006-0.014c-0.062 0.163-0.152 0.303-0.266 0.419l0-0c-0.030-0.018-0.067-0.035-0.104-0.050l-0.006-0.002c-0.135-0.042-0.253-0.099-0.36-0.169l0.005 0.003c-0.077-0.032-0.169-0.060-0.264-0.081l-0.011-0.002c0.081-0.076 0.156-0.157 0.225-0.243l0.004-0.005c0.063-0.148 0.102-0.319 0.11-0.499l0-0.003v-0.025c0-0.008 0-0.016 0-0.025 0-0.17-0.028-0.333-0.080-0.485l0.003 0.011c-0.063-0.159-0.14-0.296-0.232-0.421l0.004 0.005c-0.087-0.088-0.202-0.148-0.331-0.165l-0.003-0h-0.020c-0.001 0-0.003-0-0.004-0-0.132 0-0.25 0.065-0.322 0.164l-0.001 0.001c-0.116 0.113-0.204 0.253-0.254 0.41l-0.002 0.007c-0.063 0.147-0.104 0.318-0.112 0.496l-0 0.003v0.024c0.002 0.12 0.011 0.236 0.027 0.349l-0.002-0.015c-0.241-0.084-0.547-0.169-0.759-0.252-0.012-0.073-0.020-0.159-0.022-0.247l-0-0.003v-0.025c-0.001-0.020-0.001-0.043-0.001-0.066 0-0.324 0.069-0.631 0.194-0.908l-0.006 0.014c0.106-0.279 0.293-0.508 0.532-0.663l0.005-0.003c0.204-0.156 0.462-0.25 0.742-0.25h0zM16.63 1.004c-0.194 0-0.394 0.010-0.6 0.026-5.281 0.416-3.88 6.007-3.961 7.87-0.050 1.426-0.534 2.729-1.325 3.792l0.013-0.018c-1.407 1.602-2.555 3.474-3.351 5.523l-0.043 0.127c-0.258 0.685-0.408 1.476-0.408 2.302 0 0.285 0.018 0.566 0.052 0.841l-0.003-0.033c-0.056 0.046-0.103 0.102-0.136 0.166l-0.001 0.003c-0.325 0.335-0.562 0.75-0.829 1.048-0.283 0.217-0.615 0.388-0.975 0.494l-0.021 0.005c-0.464 0.139-0.842 0.442-1.075 0.841l-0.005 0.009c-0.104 0.212-0.165 0.461-0.165 0.725 0 0.010 0 0.019 0 0.029l-0-0.001c0.002 0.238 0.026 0.469 0.073 0.693l-0.004-0.023c0.056 0.219 0.088 0.471 0.088 0.73 0 0.17-0.014 0.337-0.041 0.5l0.002-0.018c-0.167 0.313-0.264 0.685-0.264 1.080 0 0.278 0.048 0.544 0.137 0.791l-0.005-0.016c0.273 0.388 0.686 0.662 1.164 0.749l0.011 0.002c1.274 0.107 2.451 0.373 3.561 0.78l-0.094-0.030c0.698 0.415 1.539 0.66 2.436 0.66 0.294 0 0.582-0.026 0.862-0.077l-0.029 0.004c0.667-0.151 1.211-0.586 1.504-1.169l0.006-0.013c0.734-0.004 1.537-0.336 2.824-0.417 0.873-0.072 1.967 0.334 3.22 0.25 0.037 0.159 0.086 0.298 0.148 0.429l-0.006-0.013 0.004 0.004c0.384 0.804 1.19 1.35 2.124 1.35 0.081 0 0.161-0.004 0.24-0.012l-0.010 0.001c1.151-0.17 2.139-0.768 2.813-1.623l0.007-0.009c0.843-0.768 1.827-1.401 2.905-1.853l0.067-0.025c0.432-0.191 0.742-0.585 0.81-1.059l0.001-0.007c-0.059-0.694-0.392-1.299-0.888-1.716l-0.004-0.003v-0.121l-0.004-0.004c-0.214-0.33-0.364-0.722-0.421-1.142l-0.002-0.015c-0.053-0.513-0.278-0.966-0.615-1.307l0 0h-0.004c-0.074-0.067-0.154-0.084-0.235-0.169-0.066-0.047-0.148-0.076-0.237-0.080l-0.001-0c0.195-0.602 0.308-1.294 0.308-2.013 0-0.94-0.193-1.835-0.541-2.647l0.017 0.044c-0.704-1.672-1.619-3.111-2.732-4.369l0.014 0.017c-1.105-1.082-1.828-2.551-1.948-4.187l-0.001-0.021c0.033-2.689 0.295-7.664-4.429-7.671z"/></svg>
+                            Linux
+                        </div>
+                    </div>
+                </div>
+
+                <!-- App Card -->
+                <div class="app-card">
+                    <div class="toggle-container">
+                        <button id="btn-send" class="toggle-btn active" onclick="setMode('send')" data-i18n="tab_send">Send File</button>
+                        <button id="btn-recv" class="toggle-btn" onclick="setMode('receive')" data-i18n="tab_receive">Receive File</button>
+                    </div>
+
+                    <!-- SEND SECTION -->
+                    <div id="section-send">
+                        <div id="ui-upload" class="dropzone" onclick="document.getElementById('file-input').click()">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                            <h3 data-i18n="upload_title">Tap to choose a file</h3>
+                            <p data-i18n="upload_sub">Any file type, unlimited size</p>
+                            <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(event)">
+                        </div>
+
+                        <!-- Active Share Screen -->
+                        <div id="ui-share" class="share-info hidden">
+                            <p data-i18n="share_code_text" style="font-weight:600;">Share this code with receiver</p>
+                            <div id="room-code" class="code-display">----</div>
+                            
+                            <div id="qrcode-container"></div>
+
+                            <!-- Link Copy & Social Share -->
+                            <p data-i18n="share_link_text" style="font-weight:600; margin-bottom:8px;">Or share via link</p>
+                            <div class="copy-link-row">
+                                <input type="text" id="share-url" readonly>
+                                <button onclick="copyUrl()" data-i18n="btn_copy">Copy</button>
+                            </div>
+                            
+                            <div class="social-row">
+                                <a id="share-wa" href="#" target="_blank" class="social-btn btn-wa" aria-label="WhatsApp">
+                                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                </a>
+                                <a id="share-tg" href="#" target="_blank" class="social-btn btn-tg" aria-label="Telegram">
+                                    <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                                </a>
+                                <a id="share-fb" href="#" target="_blank" class="social-btn btn-fb" aria-label="Facebook">
+                                    <svg viewBox="0 0 24 24"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>
+                                </a>
+                                <button onclick="copyUrl()" class="social-btn btn-ig" aria-label="Instagram/Copy">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                                </button>
+                            </div>
+                            
+                            <p id="sender-status" style="color:var(--text-muted); font-weight:500;">
+                                <svg style="width:16px; height:16px; display:inline; animation:spin 1s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                                <span data-i18n="status_waiting">Waiting for receiver to connect...</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- RECEIVE SECTION -->
+                    <div id="section-recv" class="hidden text-center">
+                        <p data-i18n="recv_prompt" style="margin-bottom:12px; font-weight:600;">Enter the 5-digit code</p>
+                        <input type="text" id="recv-code" class="recv-input" maxlength="5" placeholder="-----">
+                        <button id="connect-btn" class="btn-primary" onclick="connectToPeer()" data-i18n="btn_connect">Connect & Receive</button>
+                        <p id="recv-status" style="margin-top:16px; font-weight:500;"></p>
+                    </div>
+
+                    <!-- PROGRESS SECTION -->
+                    <div id="section-progress" class="hidden">
+                        <div class="progress-box">
+                            <div class="progress-header">
+                                <span id="transfer-name">file.zip</span>
+                                <span id="transfer-percent">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div id="progress-bar" class="progress-bar-fill"></div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.9rem; color:var(--text-muted);">
+                                <span id="transfer-size">0 MB / 0 MB</span>
+                            </div>
+                        </div>
+
+                        <div id="speed-ui" class="speed-indicator hidden">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span id="speed-text">0 MB/s</span>
+                        </div>
+
+                        <p id="transfer-status" style="text-align:center; font-weight:600; margin-top:16px; color:var(--text-muted);">Transferring...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scroll Down Hint -->
+            <div class="scroll-hint">
+                <span data-i18n="scroll_hint">Scroll for Features & FAQs</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+        </section>
+
+        <!-- SECTION 2: FEATURES -->
+        <section class="snap-section" style="justify-content:center;">
+            <h2 class="section-title" data-i18n="feat_title">Why use PlyxoShare?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <h3 data-i18n="feat_1_title">End-to-End Encrypted</h3>
+                    <p data-i18n="feat_1_sub">Transfers run over WebRTC, encrypting the connection directly between sender and receiver.</p>
+                </div>
+                <div class="feature-card">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <h3 data-i18n="feat_2_title">No Size Limits</h3>
+                    <p data-i18n="feat_2_sub">Because files don't go to a server, there are no artificial limits. Send huge 100GB+ files easily.</p>
+                </div>
+                <div class="feature-card">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                    <h3 data-i18n="feat_3_title">Zero Server Storage</h3>
+                    <p data-i18n="feat_3_sub">Your files never touch our servers. They are transferred directly peer-to-peer (P2P).</p>
+                </div>
+                <div class="feature-card">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <h3 data-i18n="feat_4_title">Lightning Fast</h3>
+                    <p data-i18n="feat_4_sub">Speed is only limited by your local network or ISP. Transfers on the same Wi-Fi are instantaneous.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: FAQS & FOOTER -->
+        <section class="snap-section" style="justify-content:space-between;">
+            <div class="faq-container">
+                <h2 class="section-title" data-i18n="faq_title" style="margin-bottom:30px; font-size:2rem;">Frequently Asked Questions</h2>
+                <div class="faq-item">
+                    <h4 data-i18n="faq_q1">What is PlyxoShare?</h4>
+                    <p data-i18n="faq_a1">It's a free, ad-free peer-to-peer file sharing web app. It sends files directly between devices (Phones, Windows, Mac, Linux) without storing them anywhere.</p>
+                </div>
+                <div class="faq-item">
+                    <h4 data-i18n="faq_q2">Do I need to keep the tab open?</h4>
+                    <p data-i18n="faq_a2">Yes! Because the transfer is direct (P2P), both the sender and receiver must keep this tab open and awake until the progress bar reaches 100%.</p>
+                </div>
+                <div class="faq-item">
+                    <h4 data-i18n="faq_q3">Are my files tracked?</h4>
+                    <p data-i18n="faq_a3">No. We do not track, collect, or sell any personal data, IP addresses, or file metadata. Our signaling server only helps devices find each other to initiate the handshake.</p>
+                </div>
+            </div>
+
+            <footer>
+                <p>&copy; 2026 PlyxoShare. Built by Sandeep Biswal G.</p>
+            </footer>
+        </section>
+
+    </div>
+
+    <!-- Scripts (Moved to bottom for pure SEO header) -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        // --- 1. THEME TOGGLE ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const target = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', target);
+            
+            const icon = document.getElementById('theme-icon');
+            if (target === 'dark') {
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+            } else {
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            }
+        }
+
+        // --- 2. DICTIONARY & LANGUAGE ---
+        let currentLang = 'en';
+        const dict = {
+            "hero_title": {
+                "en": "Share files securely.<br><span>Directly P2P.</span>",
+                "or": "ସୁରକ୍ଷିତ ଭାବରେ ଫାଇଲ୍ ସେୟାର କରନ୍ତୁ।<br><span>ସିଧାସଳଖ P2P।</span>"
+            },
+            "hero_sub": {
+                "en": "Plyxo Share establishes a direct, encrypted connection between devices. No size limits, no server storage, completely free.",
+                "or": "ପ୍ଲିକ୍ସୋ ସେୟାର ଡିଭାଇସ୍ ମଧ୍ୟରେ ସିଧାସଳଖ, ଏନକ୍ରିପ୍ଟେଡ୍ ସଂଯୋଗ ସ୍ଥାପନ କରେ। କୌଣସି ଆକାର ସୀମା ନାହିଁ, ସମ୍ପୂର୍ଣ୍ଣ ମାଗଣା।"
+            },
+            "tab_send": { "en": "Send File", "or": "ଫାଇଲ୍ ପଠାନ୍ତୁ" },
+            "tab_receive": { "en": "Receive File", "or": "ଫାଇଲ୍ ଗ୍ରହଣ କରନ୍ତୁ" },
+            "upload_title": { "en": "Tap to choose a file", "or": "ଏକ ଫାଇଲ୍ ବାଛିବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ" },
+            "upload_sub": { "en": "Any file type, unlimited size", "or": "ଯେକୌଣସି ଫାଇଲ୍, ଅସୀମିତ ଆକାର" },
+            "share_code_text": { "en": "Share this code with receiver", "or": "ଗ୍ରହଣକାରୀଙ୍କ ସହିତ ଏହି କୋଡ୍ ସେୟାର କରନ୍ତୁ" },
+            "share_link_text": { "en": "Or share via link", "or": "କିମ୍ବା ଲିଙ୍କ୍ ଦ୍ୱାରା ସେୟାର କରନ୍ତୁ" },
+            "btn_copy": { "en": "Copy", "or": "କପି କରନ୍ତୁ" },
+            "status_waiting": { "en": "Waiting for receiver to connect...", "or": "ରିସିଭର୍ କନେକ୍ଟ ହେବା ପାଇଁ ଅପେକ୍ଷା କରାଯାଉଛି..." },
+            "recv_prompt": { "en": "Enter the 5-digit code", "or": "୫-ଅଙ୍କ ବିଶିଷ୍ଟ କୋଡ୍ ପ୍ରବେଶ କରନ୍ତୁ" },
+            "btn_connect": { "en": "Connect & Receive", "or": "ସଂଯୋଗ ଏବଂ ଗ୍ରହଣ କରନ୍ତୁ" },
+            "scroll_hint": { "en": "Scroll for Features & FAQs", "or": "ଫିଚର୍ସ ଏବଂ FAQ ପାଇଁ ତଳକୁ ସ୍କ୍ରୋଲ୍ କରନ୍ତୁ" },
+            "feat_title": { "en": "Why use PlyxoShare?", "or": "ଆମକୁ କାହିଁକି ବ୍ୟବହାର କରିବେ?" },
+            "feat_1_title": { "en": "End-to-End Encrypted", "or": "ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍" },
+            "feat_1_sub": { "en": "Transfers run over WebRTC, encrypting the connection directly between sender and receiver.", "or": "ସମସ୍ତ ଡାଟା ୱେବ୍ ଆରଟିସି (WebRTC) ଦ୍ୱାରା ଏନକ୍ରିପ୍ଟ କରାଯାଏ।" },
+            "feat_2_title": { "en": "No Size Limits", "or": "ଆକାରର କୌଣସି ସୀମା ନାହିଁ" },
+            "feat_2_sub": { "en": "Because files don't go to a server, there are no artificial limits. Send huge 100GB+ files easily.", "or": "ଆପଣ ଅସୀମିତ ଆକାରର ଫାଇଲ ପଠାଇ ପାରିବେ।" },
+            "feat_3_title": { "en": "Zero Server Storage", "or": "ସର୍ଭରରେ ଷ୍ଟୋରେଜ୍ ନାହିଁ" },
+            "feat_3_sub": { "en": "Your files never touch our servers. They are transferred directly peer-to-peer (P2P).", "or": "ଆପଣଙ୍କର ଫାଇଲଗୁଡିକ ଆମ ସର୍ଭରରେ କେବେବି ସଂରକ୍ଷିତ ହୁଏ ନାହିଁ।" },
+            "feat_4_title": { "en": "Lightning Fast", "or": "ଦ୍ରୁତ ଗତି" },
+            "feat_4_sub": { "en": "Speed is only limited by your local network or ISP. Transfers on the same Wi-Fi are instantaneous.", "or": "ଏକା ୱାଇ-ଫାଇ (Wi-Fi) ରେ ଟ୍ରାନ୍ସଫର୍ ଖୁବ୍ ଶୀଘ୍ର ହୁଏ।" },
+            "faq_title": { "en": "Frequently Asked Questions", "or": "ସାଧାରଣ ପ୍ରଶ୍ନ (FAQ)" },
+            "faq_q1": { "en": "What is PlyxoShare?", "or": "ପ୍ଲିକ୍ସୋ ସେୟାର କଣ?" },
+            "faq_a1": { "en": "It's a free, ad-free peer-to-peer file sharing web app. It sends files directly between devices without storing them anywhere.", "or": "ଏହା ଏକ ସମ୍ପୂର୍ଣ୍ଣ ମାଗଣା ଆପ୍ ଯାହା ଦ୍ୱାରା ଫାଇଲ ସିଧାସଳଖ ପଠାଯାଏ।" },
+            "faq_q2": { "en": "Do I need to keep the tab open?", "or": "ମୋତେ ଟ୍ୟାବ୍ ଖୋଲା ରଖିବାକୁ ପଡିବ କି?" },
+            "faq_a2": { "en": "Yes! Because the transfer is direct (P2P), both the sender and receiver must keep this tab open and awake.", "or": "ହଁ! ଫାଇଲ୍ ଯିବା ସମୟରେ ଉଭୟ ଫୋନ୍ ରେ ବ୍ରାଉଜର ଖୋଲା ରହିବା ଜରୁରୀ।" },
+            "faq_q3": { "en": "Are my files tracked?", "or": "ମୋ ଫାଇଲ୍ ଟ୍ରାକ୍ କରାଯାଏ କି?" },
+            "faq_a3": { "en": "No. We do not track, collect, or sell any personal data, IP addresses, or file metadata.", "or": "ନା, ଆମେ ଆପଣଙ୍କର କୌଣସି ବି ଡାଟା ଟ୍ରାକ୍ କରୁନାହୁଁ।" }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'or' : 'en';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerHTML = dict[key][currentLang];
+            });
+        }
+
+        // --- 3. APPLICATION LOGIC ---
+        let myPeer = null;
+        let connection = null;
+        let selectedFile = null;
+        const PEER_PREFIX = 'plyxo-';
+        
+        let receivedBuffers = [];
+        let receivedSize = 0;
+        let expectedMetadata = null;
+        let speedBytes = 0;
+        let speedTimer = null;
+
+        function setMode(mode) {
+            const isSend = mode === 'send';
+            document.getElementById('btn-send').classList.toggle('active', isSend);
+            document.getElementById('btn-recv').classList.toggle('active', !isSend);
+            document.getElementById('section-send').classList.toggle('hidden', !isSend);
+            document.getElementById('section-recv').classList.toggle('hidden', isSend);
+            
+            document.getElementById('ui-upload').classList.remove('hidden');
+            document.getElementById('ui-share').classList.add('hidden');
+            document.getElementById('section-progress').classList.add('hidden');
+            document.getElementById('recv-status').innerText = '';
+            
+            if(myPeer) { myPeer.destroy(); myPeer = null; }
+            stopSpeedTracker();
+        }
+
+        const generateCode = () => {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for(let i=0; i<5; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+            return res;
+        };
+
+        const formatBytes = (bytes) => {
+            if (bytes === 0) return '0 B';
+            const k = 1024, dm = 2, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        };
+
+        function startSpeedTracker() {
+            speedBytes = 0;
+            document.getElementById('speed-ui').classList.remove('hidden');
+            if (speedTimer) clearInterval(speedTimer);
+            speedTimer = setInterval(() => {
+                document.getElementById('speed-text').innerText = formatBytes(speedBytes) + '/s';
+                speedBytes = 0;
+            }, 1000);
+        }
+
+        function stopSpeedTracker() {
+            if (speedTimer) clearInterval(speedTimer);
+            document.getElementById('speed-ui').classList.add('hidden');
+        }
+
+        function copyUrl() {
+            const urlInput = document.getElementById('share-url');
+            urlInput.select();
+            document.execCommand("copy");
+            const btn = document.querySelector('.copy-link-row button');
+            const original = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => { btn.innerText = original; }, 2000);
+        }
+
+        // --- SENDER ---
+        function handleFileSelect(e) {
+            selectedFile = e.target.files[0];
+            if(!selectedFile) return;
+
+            const code = generateCode();
+            document.getElementById('room-code').innerText = code;
+            
+            const shareUrl = window.location.origin + window.location.pathname + '?code=' + code;
+            document.getElementById('share-url').value = shareUrl;
+
+            // Setup Social Intents
+            const shareText = encodeURIComponent(`Send me files securely via PlyxoShare using code: ${code}`);
+            const encodedUrl = encodeURIComponent(shareUrl);
+            document.getElementById('share-wa').href = `https://wa.me/?text=${shareText} ${encodedUrl}`;
+            document.getElementById('share-tg').href = `https://t.me/share/url?url=${encodedUrl}&text=${shareText}`;
+            document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+
+            document.getElementById('qrcode-container').innerHTML = '';
+            new QRCode(document.getElementById('qrcode-container'), {
+                text: shareUrl, width: 140, height: 140,
+                colorDark : "#000000", colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.L
+            });
+
+            document.getElementById('ui-upload').classList.add('hidden');
+            document.getElementById('ui-share').classList.remove('hidden');
+
+            myPeer = new Peer(PEER_PREFIX + code);
+            myPeer.on('connection', (conn) => {
+                connection = conn;
+                conn.on('open', () => {
+                    document.getElementById('ui-share').classList.add('hidden');
+                    document.getElementById('section-progress').classList.remove('hidden');
+                    document.getElementById('transfer-name').innerText = selectedFile.name;
+                    document.getElementById('transfer-status').innerText = 'Sending...';
+                    
+                    conn.send({ type: 'meta', name: selectedFile.name, size: selectedFile.size, mime: selectedFile.type });
+                    startSpeedTracker();
+                    sendFileChunks(selectedFile, conn);
+                });
+            });
+        }
+
+        function sendFileChunks(file, conn) {
+            const chunkSize = 64 * 1024;
+            let offset = 0;
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                conn.send({ type: 'chunk', data: e.target.result });
+                offset += e.target.result.byteLength;
+                speedBytes += e.target.result.byteLength;
+
+                let percent = Math.round((offset / file.size) * 100);
+                document.getElementById('progress-bar').style.width = percent + '%';
+                document.getElementById('transfer-percent').innerText = percent + '%';
+                document.getElementById('transfer-size').innerText = formatBytes(offset) + ' / ' + formatBytes(file.size);
+
+                if (offset < file.size) readSlice(offset);
+                else {
+                    conn.send({ type: 'done' });
+                    stopSpeedTracker();
+                    document.getElementById('transfer-status').innerText = 'Sent Successfully!';
+                    document.getElementById('transfer-status').style.color = 'var(--success)';
+                }
+            };
+            const readSlice = (o) => reader.readAsArrayBuffer(file.slice(offset, o + chunkSize));
+            readSlice(0);
+        }
+
+        // --- RECEIVER ---
+        function connectToPeer() {
+            let code = document.getElementById('recv-code').value.toUpperCase().trim();
+            if (code.length !== 5) return alert("Enter valid 5 digit code.");
+
+            const status = document.getElementById('recv-status');
+            const btn = document.getElementById('connect-btn');
+            status.innerText = "Connecting..."; status.style.color = "var(--text-muted)";
+            btn.disabled = true;
+
+            myPeer = new Peer();
+            myPeer.on('open', () => {
+                connection = myPeer.connect(PEER_PREFIX + code, { reliable: true });
+
+                connection.on('open', () => {
+                    document.getElementById('section-recv').classList.add('hidden');
+                    document.getElementById('section-progress').classList.remove('hidden');
+                    document.getElementById('transfer-status').innerText = 'Connected, waiting for file...';
+                });
+
+                connection.on('data', (data) => {
+                    if (data.type === 'meta') {
+                        expectedMetadata = data;
+                        receivedBuffers = []; receivedSize = 0;
+                        document.getElementById('transfer-name').innerText = data.name;
+                        document.getElementById('transfer-status').innerText = 'Receiving...';
+                        startSpeedTracker();
+                    } 
+                    else if (data.type === 'chunk') {
+                        receivedBuffers.push(data.data);
+                        receivedSize += data.data.byteLength;
+                        speedBytes += data.data.byteLength;
+
+                        if (expectedMetadata) {
+                            let percent = Math.round((receivedSize / expectedMetadata.size) * 100);
+                            document.getElementById('progress-bar').style.width = percent + '%';
+                            document.getElementById('transfer-percent').innerText = percent + '%';
+                            document.getElementById('transfer-size').innerText = formatBytes(receivedSize) + ' / ' + formatBytes(expectedMetadata.size);
+                        }
+                    } 
+                    else if (data.type === 'done') {
+                        stopSpeedTracker();
+                        document.getElementById('transfer-status').innerText = 'Complete! Saving file...';
+                        document.getElementById('transfer-status').style.color = 'var(--success)';
+                        
+                        const blob = new Blob(receivedBuffers, { type: expectedMetadata.mime });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url; a.download = expectedMetadata.name; a.click();
+                        URL.revokeObjectURL(url);
+                    }
+                });
+
+                connection.on('error', () => {
+                    status.innerText = "Connection failed. Check code.";
+                    status.style.color = "var(--danger)"; btn.disabled = false;
+                });
+            });
+
+            myPeer.on('error', () => {
+                status.innerText = "Peer not found.";
+                status.style.color = "var(--danger)"; btn.disabled = false;
+            });
+        }
+
+        // Auto Receive
+        window.onload = () => {
+            const code = new URLSearchParams(window.location.search).get('code');
+            if (code && code.length === 5) {
+                setMode('receive');
+                document.getElementById('recv-code').value = code.toUpperCase();
+                connectToPeer();
+            }
+        };
+    </script>
+</body>
+</html>
